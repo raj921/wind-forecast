@@ -2,108 +2,96 @@
 
 A web application and analysis toolkit for monitoring the accuracy of UK national wind power generation forecasts, using data from the BMRS Elexon API.
 
-## Project Structure
+---
+
+## 1. Details of files and directories
 
 ```
 wind-forecast/
 ├── src/
 │   └── app/
-│       ├── api/data/route.ts    # Backend API route - fetches & processes Elexon data
-│       ├── page.tsx             # Main dashboard UI (React + Recharts)
-│       ├── layout.tsx           # App layout with metadata
-│       └── globals.css          # Global styles
+│       ├── api/
+│       │   └── data/
+│       │       └── route.ts      # Backend API: fetches FUELHH (actuals) & WINDFOR (forecasts) from Elexon BMRS
+│       ├── page.tsx              # Main dashboard: time range, horizon slider, chart, MAE/RMSE cards
+│       ├── layout.tsx            # Root layout, metadata, fonts (Geist)
+│       └── globals.css           # Global Tailwind styles
 ├── notebooks/
-│   ├── forecast_error_analysis.ipynb   # Forecast error characteristics analysis
-│   └── wind_reliability_analysis.ipynb # Wind reliability & capacity recommendation
-├── package.json
+│   ├── forecast_error_analysis.ipynb   # Error stats, distribution, horizon/time analysis, heatmaps
+│   └── wind_reliability_analysis.ipynb # Time series, diurnal patterns, ramp rates, capacity factor, recommendations
+├── package.json                 # Next.js 16, React 19, Recharts, date-fns
+├── package-lock.json
 ├── next.config.ts
-├── tailwind.config.ts
+├── tsconfig.json
+├── postcss.config.mjs
+├── next-env.d.ts
+├── .gitignore
 └── README.md
 ```
 
-## Features
+| Path | Purpose |
+|------|--------|
+| `src/app/api/data/route.ts` | GET handler; query params: `startTime`, `endTime`, `horizonHours`. Returns `{ actuals, forecasts }` from Elexon. |
+| `src/app/page.tsx` | Client UI: date/time inputs, horizon slider (0–48h), Recharts line chart, MAE/RMSE/data-point cards. |
+| `src/app/layout.tsx` | App shell and metadata. |
+| `notebooks/forecast_error_analysis.ipynb` | Python analysis of forecast errors (MAE, RMSE, bias, percentiles, by horizon and time of day). |
+| `notebooks/wind_reliability_analysis.ipynb` | Python analysis of wind reliability, capacity factor, low-wind events, ramp rates, and recommendations. |
 
-### Web Application
-- **Interactive time range selection** — pick start/end dates within January 2024
-- **Configurable forecast horizon** — slider from 0 to 48 hours
-- **Dual-line chart** — actual generation (blue) vs forecast (green)
-- **Error metrics cards** — MAE, RMSE, and matched data point count
-- **Responsive design** — works on desktop and mobile
-- **Real-time API calls** — fetches live data from BMRS Elexon
+---
 
-### Analysis Notebooks
-
-**1. Forecast Error Analysis** (`notebooks/forecast_error_analysis.ipynb`)
-- Overall error statistics (MAE, RMSE, bias, P90/P95/P99)
-- Error distribution visualization
-- Error vs forecast horizon relationship
-- Error by time of day
-- Error vs actual generation level
-- Error heatmap (horizon x time of day)
-- Day-by-day error analysis
-
-**2. Wind Reliability Analysis** (`notebooks/wind_reliability_analysis.ipynb`)
-- Full month time series visualization
-- Generation distribution & percentile analysis
-- Diurnal wind patterns
-- Low-wind event duration analysis
-- Ramp rate analysis
-- Capacity factor assessment
-- Reliability recommendation with supporting evidence
-
-## Getting Started
+## 2. How to start the application
 
 ### Prerequisites
-- Node.js 18+
-- Python 3.9+ (for notebooks)
 
-### Install & Run
+- **Node.js 18+**
+- **Python 3.9+** (only for running the Jupyter notebooks)
+
+### Web app
 
 ```bash
-# Install dependencies
+cd wind-forecast
 npm install
-
-# Run development server
 npm run dev
+```
 
-# Build for production
+Open [http://localhost:3000](http://localhost:3000).
+
+**Production build:**
+
+```bash
 npm run build
 npm start
 ```
 
-The app will be available at [http://localhost:3000](http://localhost:3000).
-
-### Run Notebooks
+### Notebooks (optional)
 
 ```bash
 pip install jupyter pandas numpy matplotlib seaborn requests
 jupyter notebook notebooks/
 ```
 
-## Tech Stack
+---
 
-- **Framework**: Next.js 16 (App Router)
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS
-- **Charts**: Recharts
-- **Data**: BMRS Elexon API
-- **Analysis**: Python, Pandas, Matplotlib, Seaborn
+## 3. Link to the deployed application
 
-## Data Sources
+**Live app:** [Add your Vercel or Heroku URL here after deployment]
 
-- **Actual generation**: [FUELHH dataset](https://bmrs.elexon.co.uk/api-documentation/endpoint/datasets/FUELHH/stream) (fuelType = WIND)
-- **Forecasts**: [WINDFOR dataset](https://bmrs.elexon.co.uk/api-documentation/endpoint/datasets/WINDFOR/stream)
+*(Replace the line above with your actual deployment link before submission.)*
 
-## AI Tools Used
+---
 
-This project was built with assistance from Claude (Anthropic) via Claude Code CLI for:
-- Scaffolding the Next.js application
-- API integration with BMRS Elexon
-- Chart component implementation
-- Notebook structure and visualization code
+## Tech stack
 
-The analysis logic, interpretation, and recommendations in the notebooks represent original analytical work.
+- **App:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS, Recharts, date-fns  
+- **Data:** BMRS Elexon API (FUELHH for actual wind generation, WINDFOR for forecasts)  
+- **Analysis:** Python, Jupyter, Pandas, Matplotlib, Seaborn  
 
-## Deployed Application
+## Data sources
 
-[Link to deployed app on Vercel] — *(to be added after deployment)*
+- **Actual generation:** [FUELHH](https://bmrs.elexon.co.uk/api-documentation/endpoint/datasets/FUELHH/stream) (fuelType = WIND)  
+- **Forecasts:** [WINDFOR](https://bmrs.elexon.co.uk/api-documentation/endpoint/datasets/WINDFOR/stream)  
+
+## Features
+
+- **Web app:** Interactive date/time range (Jan 2024), configurable forecast horizon (0–48h), dual-line chart (actual vs forecast), MAE/RMSE and matched data points, responsive layout, live Elexon API calls.  
+- **Notebooks:** Forecast error analysis (stats, distributions, horizon/time heatmaps); wind reliability analysis (time series, diurnal patterns, ramp rates, capacity factor, recommendations).
